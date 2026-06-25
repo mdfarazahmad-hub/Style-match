@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StyleMatch Prototype</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="profile-panel" aria-label="Style profile controls">
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">SM</div>
+          <div>
+            <h1>StyleMatch</h1>
+            <p>Clothing recommendation system</p>
+          </div>
+        </div>
+
+        <section class="control-group" aria-labelledby="occasion-title">
+          <h2 id="occasion-title">Occasion</h2>
+          <div class="segmented" data-input="occasion">
+            <button class="is-active" data-value="work">Work</button>
+            <button data-value="casual">Casual</button>
+            <button data-value="date">Date</button>
+            <button data-value="event">Event</button>
+          </div>
+        </section>
+
+        <section class="control-group" aria-labelledby="style-title">
+          <h2 id="style-title">Style Direction</h2>
+          <label class="select-row">
+            <span>Vibe</span>
+            <select id="vibe">
+              <option value="minimal">Minimal</option>
+              <option value="street">Street</option>
+              <option value="classic">Classic</option>
+              <option value="creative">Creative</option>
+            </select>
+          </label>
+          <label class="range-row">
+            <span>Boldness</span>
+            <output id="boldnessValue" for="boldness">45</output>
+            <input id="boldness" type="range" min="0" max="100" value="45" />
+          </label>
+        </section>
+
+        <section class="control-group" aria-labelledby="fit-title">
+          <h2 id="fit-title">Fit & Weather</h2>
+          <label class="select-row">
+            <span>Fit preference</span>
+            <select id="fit">
+              <option value="relaxed">Relaxed</option>
+              <option value="tailored">Tailored</option>
+              <option value="oversized">Oversized</option>
+            </select>
+          </label>
+          <label class="select-row">
+            <span>Temperature</span>
+            <select id="weather">
+              <option value="warm">Warm</option>
+              <option value="mild">Mild</option>
+              <option value="cold">Cold</option>
+              <option value="rain">Rain</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="control-group" aria-labelledby="body-title">
+          <h2 id="body-title">Body Profile</h2>
+          <label class="select-row">
+            <span>Body size</span>
+            <select id="bodySize">
+              <option value="petite">Petite</option>
+              <option value="regular" selected>Regular</option>
+              <option value="tall">Tall</option>
+              <option value="plus">Plus</option>
+            </select>
+          </label>
+          <div class="tone-grid" data-input="skinTone">
+            <button data-value="fair" style="--tone: #f1d2bd">Fair</button>
+            <button data-value="medium" class="is-active" style="--tone: #c68b62">Medium</button>
+            <button data-value="olive" style="--tone: #a1744a">Olive</button>
+            <button data-value="deep" style="--tone: #5f3728">Deep</button>
+          </div>
+          <div class="tone-suggestion" id="toneSuggestion" aria-live="polite"></div>
+        </section>
+
+        <section class="control-group" aria-labelledby="colors-title">
+          <h2 id="colors-title">Color Mood</h2>
+          <div class="swatch-grid" data-input="palette">
+            <button class="swatch is-active" data-value="neutral" style="--swatch: #d8d0c3" aria-label="Neutral"></button>
+            <button class="swatch" data-value="earth" style="--swatch: #8f7d59" aria-label="Earth"></button>
+            <button class="swatch" data-value="cool" style="--swatch: #7997a7" aria-label="Cool"></button>
+            <button class="swatch" data-value="bright" style="--swatch: #e4574f" aria-label="Bright"></button>
+            <button class="swatch" data-value="mono" style="--swatch: #222426" aria-label="Monochrome"></button>
+          </div>
+        </section>
+
+        <button id="refreshButton" class="primary-action" type="button">Generate looks</button>
+      </aside>
+
+      <section class="results-panel" aria-label="Style recommendations">
+        <div class="results-header">
+          <div>
+            <p class="eyebrow">Live recommendations</p>
+            <h2 id="resultTitle">Recommended outfits for work</h2>
+          </div>
+          <div class="score-pill">
+            <span id="matchScore">92%</span>
+            <small>best match</small>
+          </div>
+        </div>
+
+        <section class="scan-panel" aria-labelledby="scan-title">
+          <div class="scan-header">
+            <div>
+              <p class="eyebrow">AI photo scan</p>
+              <h2 id="scan-title">Scan clothing from photo</h2>
+            </div>
+            <div class="scan-status" id="scanStatus">Ready</div>
+          </div>
+
+          <div class="scan-layout">
+            <div class="camera-box">
+              <video id="cameraPreview" playsinline muted></video>
+              <canvas id="scanCanvas" width="420" height="320"></canvas>
+              <div class="camera-placeholder" id="cameraPlaceholder">
+                Start the camera or upload a cloth photo.
+              </div>
+            </div>
+
+            <div class="scan-controls">
+              <div class="button-row">
+                <button id="analyzeClothButton" class="primary-action" type="button">Run AI photo scan</button>
+              </div>
+              <label class="upload-button">
+                Upload photo
+                <input id="clothUpload" type="file" accept="image/*" />
+              </label>
+              <div class="scan-result" id="scanResult">
+                <strong>No scan yet</strong>
+                <p>Upload a clear clothing photo. The scan checks whether the image is clothing, estimates size/looseness from worn photos, and gives a style verdict.</p>
+              </div>
+              <div class="color-strip" id="colorStrip" aria-label="Detected color palette"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="featured-look" id="featuredLook" aria-live="polite"></section>
+
+        <div class="toolbar" aria-label="Recommendation tools">
+          <button class="tool-button is-active" data-filter="all">All</button>
+          <button class="tool-button" data-filter="budget">Budget</button>
+          <button class="tool-button" data-filter="premium">Premium</button>
+          <button class="tool-button" data-filter="capsule">Capsule</button>
+        </div>
+
+        <section class="recommendation-grid" id="recommendationGrid" aria-label="Outfit list"></section>
+
+        <section class="saved-panel" aria-labelledby="saved-title">
+          <div>
+            <p class="eyebrow">Shortlist</p>
+            <h2 id="saved-title">Saved looks</h2>
+          </div>
+          <div id="savedLooks" class="saved-list">No saved looks yet.</div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
